@@ -1,0 +1,63 @@
+# ai-language-training — Entraînement des modèles de langue DOKUN (fon/gun)
+
+Entraînements gratuits, en local (CPU), des modèles de **ƉƆKUN** (plateforme du patrimoine
+vivant du Bénin) : ASR fon pour ƉƆKUN Voice/Bridge, à partir des corpus déjà téléchargés ici.
+
+## Données (déjà présentes en local, non versionnées)
+
+| Source | Contenu | Volume | Licence |
+|---|---|---|---|
+| **JML-fon-speech-v1** (`JaimeMaLangue/JML-fon-speech-v1`, HF) | Audio fon 16 kHz mono + transcriptions **tonales validées par des linguistes** | **127 574 clips transcrits (~269 h, 745 locuteurs)** + 86 243 clips non transcrits | CC BY 4.0 |
+| Splits locuteur-disjoints (repo DOKUN `pitchlab_dokun`) | `storage/app/corpus/jml_splits/{train,dev,test}.jsonl` (train 103 781 / dev 9 679 / test 14 114) | métadonnées | — |
+| LLM SFT v1 (repo DOKUN) | `llm_sft_v1.jsonl` FR↔fon + prononciation | 22 842 exemples ChatML | — |
+| Glossaires (repo DOKUN) | Dictionnaire fon–fr + lexique Peace Corps | ~12 800 termes | voir `docs/corpus-v1.md` du repo DOKUN |
+
+Les tar audio (`JML-fon-speech-v1/`, ~50 Go) et les clips extraits/checkpoints (`training_local/`)
+sont exclus par `.gitignore` : trop lourds pour Git, et le corpus se retélécharge depuis Hugging Face :
+
+```bash
+huggingface-cli download JaimeMaLangue/JML-fon-speech-v1 --repo-type dataset --local-dir JML-fon-speech-v1
+```
+
+### Sources complémentaires identifiées (non encore rapatriées)
+
+- `Professor/fongbe-speech-zenodo` (HF) — 13 581 clips ASR fon, tons préservés, **CC0**, ~1,35 Go, accès public.
+- `African-Languages-Lab/fon-asr` et `gun-asr` (HF) — parole semi-spontanée fon/gun, CC BY 4.0, **accès manuel** (gated).
+
+## Entraînement local (sans GPU, sans paiement)
+
+Machine de dev : pas de GPU NVIDIA (Intel HD 520), 4 CPU, 7,6 Go RAM, `python3.12` + torch 2.3.1 CPU
+(voir `requirements-training-local.txt`).
+
+### Smoke test ASR (Whisper-tiny, encodeur gelé)
+
+```bash
+# 1) Extraire un sous-ensemble d'un tar (les disques sont quasi pleins : pas d'extraction complète)
+tar -xf JML-fon-speech-v1/audio_transcribed_000.tar -C training_local/audio \
+    -T /tmp/opencode_extract_list.txt   # liste = 800 train + 100 dev des splits DOKUN présents dans le tar 000
+
+# 2) Entraîner + évaluer le WER dev avant/après
+/usr/bin/python3.12 training_local/train_cpu_smoke.py --epochs 1 --train-n 800 --dev-eval 20 \
+    --output training_local/models/whisper-tiny-fon-smoke
+```
+
+Résultats du premier smoke (29/12/2026, en cours au moment de ce commit) :
+
+- WER baseline zero-shot whisper-tiny sur dev : **1,150** (le fon n'existe pas pour Whisper :
+  détection de langue aléatoire grec/portugais/italien)
+- Loss d'entraînement : 6,46 (step 1) → 1,93 (step 20) — la chaîne apprend bien sur CPU
+
+### Suite prévue
+
+1. Finir le smoke (800 clips) et comparer le WER après entraînement.
+2. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
+   whisper-base/small, plusieurs epochs — lent mais gratuit.
+3. Bonus CC0 `Professor/fongbe-speech-zenodo` en appoint ; `gun-asr` dès l'accès HF accordé.
+4. LLM LoRA (Bridge) : nécessite un GPU ≥16 Go — à lancer ponctuellement (cloud) quand le budget est validé.
+
+## Contexte
+
+Projet **ƉƆKUN** (PitchLab 2026) : plateforme de découverte/réservation d'expériences autour des
+savoir-faire traditionnels de Porto-Novo (Bénin). Code applicatif : dépôt `pitchlab_dokun`
+(Laravel) — Bridge (traduction FR↔fon), Voice (archives vocales), Learn/Play (gamification),
+réservations FedaPay/KKiaPay.
