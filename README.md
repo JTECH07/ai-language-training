@@ -57,10 +57,13 @@ Résultats du premier smoke (29/12/2026, whisper-tiny, encodeur gelé, 800 clips
    (vs 0,893 pour le smoke) — sur-apprentissage du décodeur (encodeur gelé) avec boucles de
    répétition à la génération. **Le checkpoint smoke reste le meilleur modèle à ce jour** ;
    le run 2 est conservé en local uniquement, non déployé.
-3. 🔄 Diagnostic en cours : réévaluation du run 2 sur 100 clips dev avec pénalité de répétition
-   (`--rep-penalty 1.15 --no-repeat 3`) pour mesurer la part des boucles dans la régression.
-   Puis run 3 corrigé : modèle plus gros (whisper-base), encodeur dégelé ou lr plus faible, génération protégée.
-4. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
+3. ✅ Diagnostic run 2 + pénalité de répétition (`--rep-penalty 1.15 --no-repeat 3`) :
+   WER 100 clips dev **1,024 → 0,947** — les boucles expliquaient une partie de la chute,
+   mais le sur-apprentissage de fond demeure (toujours derrière le smoke à 0,893).
+4. 🔄 Run 3 (en cours) : whisper-tiny **neuf** sur 4 000 clips, recette du smoke à l'échelle ×5
+   (lr 5e-5, encodeur gelé, 1 epoch, génération protégée), précédé de la réévaluation du smoke
+   avec pénalité de répétition sur 100 clips. Puis, selon résultats : whisper-base et/ou encodeur dégelé.
+5. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
    whisper-base/small, plusieurs epochs — lent mais gratuit.
 3. Bonus CC0 `Professor/fongbe-speech-zenodo` en appoint ; `gun-asr` dès l'accès HF accordé.
 4. LLM LoRA (Bridge) : nécessite un GPU ≥16 Go — à lancer ponctuellement (cloud) quand le budget est validé.
