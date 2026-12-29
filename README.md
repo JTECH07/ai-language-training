@@ -41,15 +41,17 @@ tar -xf JML-fon-speech-v1/audio_transcribed_000.tar -C training_local/audio \
     --output training_local/models/whisper-tiny-fon-smoke
 ```
 
-Résultats du premier smoke (29/12/2026, en cours au moment de ce commit) :
+Résultats du premier smoke (29/12/2026, whisper-tiny, encodeur gelé, 800 clips train, 1 epoch) :
 
-- WER baseline zero-shot whisper-tiny sur dev : **1,150** (le fon n'existe pas pour Whisper :
-  détection de langue aléatoire grec/portugais/italien)
-- Loss d'entraînement : 6,46 (step 1) → 1,93 (step 20) — la chaîne apprend bien sur CPU
+- WER dev (20 clips, locuteur-disjoint) : **1,150 → 0,901** après entraînement
+  (baseline zero-shot : détection de langue aléatoire grec/portugais/italien ;
+  après entraînement le modèle produit du fon tonal plausible)
+- Loss d'entraînement : 6,46 (step 1) → 0,84 (step 200)
+- Modèle sauvegardé en local uniquement (`training_local/models/whisper-tiny-fon-smoke/`, 145 Mo, non versionné)
 
 ### Suite prévue
 
-1. Finir le smoke (800 clips) et comparer le WER après entraînement.
+1. ✅ Smoke terminé (800 clips) : WER dev 1,150 → 0,901. Évaluation élargie à 100 clips dev en cours pour confirmer.
 2. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
    whisper-base/small, plusieurs epochs — lent mais gratuit.
 3. Bonus CC0 `Professor/fongbe-speech-zenodo` en appoint ; `gun-asr` dès l'accès HF accordé.
