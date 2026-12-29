@@ -43,7 +43,7 @@ tar -xf JML-fon-speech-v1/audio_transcribed_000.tar -C training_local/audio \
 
 Résultats du premier smoke (29/12/2026, whisper-tiny, encodeur gelé, 800 clips train, 1 epoch) :
 
-- WER dev (20 clips, locuteur-disjoint) : **1,150 → 0,901** après entraînement
+- WER dev (locuteur-disjoint) : **1,150 → 0,901** sur 20 clips, **0,893 sur 100 clips** après entraînement
   (baseline zero-shot : détection de langue aléatoire grec/portugais/italien ;
   après entraînement le modèle produit du fon tonal plausible)
 - Loss d'entraînement : 6,46 (step 1) → 0,84 (step 200)
@@ -51,8 +51,9 @@ Résultats du premier smoke (29/12/2026, whisper-tiny, encodeur gelé, 800 clips
 
 ### Suite prévue
 
-1. ✅ Smoke terminé (800 clips) : WER dev 1,150 → 0,901. Évaluation élargie à 100 clips dev en cours pour confirmer.
-2. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
+1. ✅ Smoke terminé (800 clips) : WER dev 1,150 → 0,901 (20 clips), **0,893 sur 100 clips**.
+2. 🔄 Run 2 (en cours) : continuation depuis le smoke sur **4 000 clips** (tar 000 + 3 200 du tar 001), lr 2e-5, 1 epoch — toujours gratuit sur CPU.
+3. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
    whisper-base/small, plusieurs epochs — lent mais gratuit.
 3. Bonus CC0 `Professor/fongbe-speech-zenodo` en appoint ; `gun-asr` dès l'accès HF accordé.
 4. LLM LoRA (Bridge) : nécessite un GPU ≥16 Go — à lancer ponctuellement (cloud) quand le budget est validé.
