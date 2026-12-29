@@ -1,0 +1,7 @@
+# Environnement local CPU (python3.12, sans GPU) — entraînement gratuit sur cette machine.
+# torch 2.3.1 est déjà installé sur la machine ; transformers 4.46.x est la dernière
+# série compatible avec torch 2.3 (transformers 5.x exige torch >= 2.6).
+torch==2.3.1
+transformers==4.46.3
+jiwer
+numpy

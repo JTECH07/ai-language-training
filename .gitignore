@@ -1,0 +1,12 @@
+# Environnements Python
+.venv/
+__pycache__/
+*.pyc
+
+# Corpus JML téléchargé (50 Go, CC BY 4.0) — source : https://huggingface.co/datasets/JaimeMaLangue/JML-fon-speech-v1
+JML-fon-speech-v1/
+
+# Données extraites localement pour l'entraînement (audio + checkpoints)
+training_local/audio/
+training_local/models/
+training_local/*.log
