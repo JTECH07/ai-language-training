@@ -87,7 +87,7 @@ def collate(batch, pad_id):
 
 
 @torch.no_grad()
-def evaluate(model, rows, processor, n):
+def evaluate(model, rows, processor, n, rep_penalty=1.0, no_repeat=0):
     import jiwer
 
     model.eval()
@@ -100,7 +100,12 @@ def evaluate(model, rows, processor, n):
         feats_t = torch.tensor(np.asarray(feats, dtype=np.float32))
         if feats_t.dim() == 2:
             feats_t = feats_t.unsqueeze(0)
-        ids = model.generate(input_features=feats_t, max_new_tokens=120)
+        gen_kwargs = {"max_new_tokens": 120}
+        if rep_penalty and rep_penalty > 1.0:
+            gen_kwargs["repetition_penalty"] = rep_penalty
+        if no_repeat and no_repeat > 0:
+            gen_kwargs["no_repeat_ngram_size"] = no_repeat
+        ids = model.generate(input_features=feats_t, **gen_kwargs)
         pred = processor.batch_decode(ids, skip_special_tokens=True)[0]
         refs.append(unicodedata.normalize("NFC", row["text"]).strip())
         preds.append(unicodedata.normalize("NFC", pred).strip())
@@ -121,6 +126,8 @@ def main() -> int:
     ap.add_argument("--lr", type=float, default=5e-5)
     ap.add_argument("--max-steps", type=int, default=None)
     ap.add_argument("--eval-only", action="store_true")
+    ap.add_argument("--rep-penalty", type=float, default=1.0, help="Pénalité de répétition à la génération (éval)")
+    ap.add_argument("--no-repeat", type=int, default=0, help="Taille de n-gramme interdit répété à la génération (éval)")
     ap.add_argument("--output", type=Path, default=ROOT / "models/whisper-tiny-fon-smoke")
     args = ap.parse_args()
 
@@ -140,7 +147,7 @@ def main() -> int:
 
     print("Évaluation AVANT entraînement...", flush=True)
     t0 = time.time()
-    wer0 = evaluate(model, dev_rows, processor, args.dev_eval)
+    wer0 = evaluate(model, dev_rows, processor, args.dev_eval, args.rep_penalty, args.no_repeat)
     print(f"WER avant = {wer0:.3f} ({time.time()-t0:.0f}s)", flush=True)
     if args.eval_only:
         return 0
@@ -166,7 +173,7 @@ def main() -> int:
             break
 
     print("Évaluation APRÈS entraînement...", flush=True)
-    wer1 = evaluate(model, dev_rows, processor, args.dev_eval)
+    wer1 = evaluate(model, dev_rows, processor, args.dev_eval, args.rep_penalty, args.no_repeat)
     print(f"WER avant={wer0:.3f} après={wer1:.3f} ({time.time()-t0:.0f}s total)", flush=True)
 
     args.output.mkdir(parents=True, exist_ok=True)
