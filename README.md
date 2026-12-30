@@ -72,7 +72,10 @@ Résultats du premier smoke (29/12/2026, whisper-tiny, encodeur gelé, 800 clips
 6. ❌ Run 5 (terminé) : whisper-tiny, **encodeur dégelé**, lr 1e-5, 250 steps — WER dev 20 clips **1,150 → 1,027** :
    mieux que le zero-shot mais derrière le run 4 gelé. Dégeler l'encodeur à ce lr/dose ne suffit pas.
    **Le run 4 (0,875 / 100 clips) reste le meilleur modèle.**
-7. 🔄 Run 6 (en cours) : **whisper-base** neuf, encodeur gelé, lr 3e-5, arrêt précoce 250 steps sur pool de 4 000.
+7. 🔄 Run 6 (en cours, relancé) : **whisper-base** neuf, encodeur gelé, lr 3e-5, arrêt précoce 250 steps sur pool de 4 000.
+   Incident 30/12 : le disque externe DONNEES s'est déconnecté (USB) au step ~170 du premier lancement —
+   aucun checkpoint n'existait ; données intactes au retour du disque. Le script sauvegarde désormais
+   un checkpoint tous les 100 steps.
 8. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
    whisper-base/small, plusieurs epochs — lent mais gratuit.
 9. Bonus CC0 `Professor/fongbe-speech-zenodo` en appoint ; `gun-asr` dès l'accès HF accordé.
