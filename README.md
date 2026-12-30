@@ -74,8 +74,12 @@ Résultats du premier smoke (29/12/2026, whisper-tiny, encodeur gelé, 800 clips
    **Le run 4 (0,875 / 100 clips) reste le meilleur modèle.**
 7. ❌ Run 6 (terminé, sur disque interne) : **whisper-base**, encodeur gelé, lr 3e-5, 250 steps —
    WER dev 20 clips **1,349 → 1,190** (boucles de répétition, un exemple en cyrillique) : derrière le tiny du run 4.
-8. 🔄 Run 7 (en cours) : continuation du **run 4** (meilleur modèle) sur tranche neuve tar 002
-   (3 200 clips, `--train-offset 4000`), lr 3e-5, 250 steps, encodeur gelé — curriculum par tranches.
+8. ❌ Run 7 (terminé) : continuation du run 4 sur tranche neuve tar 002, 250 steps —
+   WER dev 20 clips **0,933 → 1,303** (boucles de répétition). Pattern confirmé sur 7 runs :
+   les entraînements **neufs et courts (≤250 steps)** améliorent (smoke, run 4) ;
+   tout dépassement cumulé (~500+ steps décodeur, continuation, epochs longs) dégrade la génération.
+   Diagnostics en cours : checkpoints intermédiaires du run 7 (steps 100/200) + run 7 avec pénalité de répétition.
+   **Le run 4 (0,875 / 100 clips) reste le meilleur modèle.**
    Incident 30/12 : le disque externe DONNEES s'est déconnecté (USB) au step ~170 du premier lancement —
    aucun checkpoint n'existait ; données intactes au retour du disque. Le script sauvegarde désormais
    un checkpoint tous les 100 steps. Deuxième déconnexion pendant le relancement (avant le step 100) :
