@@ -40,14 +40,18 @@ def load_audio(path: Path, target_sr: int = 16000) -> np.ndarray:
     return audio
 
 
-def load_rows(split: str, limit: int) -> list[dict]:
+def load_rows(split: str, limit: int, offset: int = 0) -> list[dict]:
     rows = []
+    skipped = 0
     for line in (SPLITS_DIR / f"{split}.jsonl").read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         r = json.loads(line)
         audio = AUDIO_ROOT / r["audio_path"]
         if audio.exists():
+            if skipped < offset:
+                skipped += 1
+                continue
             rows.append({"audio": audio, "text": unicodedata.normalize("NFC", r["text_fon"]).strip()})
         if len(rows) >= limit:
             break
@@ -120,6 +124,7 @@ def main() -> int:
     ap.add_argument("--model", default="openai/whisper-tiny")
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--train-n", type=int, default=800)
+    ap.add_argument("--train-offset", type=int, default=0, help="Saute les N premiers clips train existants (tranches suivantes)")
     ap.add_argument("--dev-n", type=int, default=100)
     ap.add_argument("--dev-eval", type=int, default=20)
     ap.add_argument("--batch", type=int, default=4)
@@ -143,7 +148,7 @@ def main() -> int:
             p.requires_grad = False
     pad_id = processor.tokenizer.pad_token_id
 
-    train_rows = load_rows("train", args.train_n)
+    train_rows = load_rows("train", args.train_n, args.train_offset)
     dev_rows = load_rows("dev", args.dev_n)
     enc_state = "dégelé" if args.unfreeze_encoder else "gelé"
     print(f"train={len(train_rows)} dev={len(dev_rows)} modèle={args.model} (encodeur {enc_state})", flush=True)
