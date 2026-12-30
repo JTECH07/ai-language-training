@@ -78,17 +78,20 @@ Résultats du premier smoke (29/12/2026, whisper-tiny, encodeur gelé, 800 clips
    WER dev 20 clips **0,933 → 1,303** (boucles de répétition). Pattern confirmé sur 7 runs :
    les entraînements **neufs et courts (≤250 steps)** améliorent (smoke, run 4) ;
    tout dépassement cumulé (~500+ steps décodeur, continuation, epochs longs) dégrade la génération.
-   Diagnostics en cours : checkpoints intermédiaires du run 7 (steps 100/200) + run 7 avec pénalité de répétition.
-   **Le run 4 (0,875 / 100 clips) reste le meilleur modèle.**
+   Diagnostics terminés : checkpoint-100 du run 7 = **1,169**, checkpoint-200 = **1,319**,
+   run 7 + pénalité de répétition = **1,416** (20 clips) — dégradation immédiate et monotone
+   dès la continuation, aucun sauvetage. **Le run 4 (0,875 / 100 clips) reste le meilleur modèle.**
+9. 🔄 Test inférence (en cours) : run 4 évalué en **beam search (4 beams)** sur 20 clips dev —
+   levier génération jamais testé, gratuit, potentiellement anti-boucles.
    Incident 30/12 : le disque externe DONNEES s'est déconnecté (USB) au step ~170 du premier lancement —
    aucun checkpoint n'existait ; données intactes au retour du disque. Le script sauvegarde désormais
    un checkpoint tous les 100 steps. Deuxième déconnexion pendant le relancement (avant le step 100) :
    **l'entraînement a été migré sur le disque interne** (`~/ai-language-training`, clips + meilleur
    checkpoint copiés) — DONNEES ne sert plus que d'archive du corpus. Run 6 relancé sur disque interne.
-9. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
-   whisper-base/small, plusieurs epochs — lent mais gratuit.
-10. Bonus CC0 `Professor/fongbe-speech-zenodo` en appoint ; `gun-asr` dès l'accès HF accordé.
-11. LLM LoRA (Bridge) : nécessite un GPU ≥16 Go — à lancer ponctuellement (cloud) quand le budget est validé.
+10. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
+    whisper-base/small, plusieurs epochs — lent mais gratuit.
+11. Bonus CC0 `Professor/fongbe-speech-zenodo` en appoint ; `gun-asr` dès l'accès HF accordé.
+12. LLM LoRA (Bridge) : nécessite un GPU ≥16 Go — à lancer ponctuellement (cloud) quand le budget est validé.
 
 ## Contexte
 
