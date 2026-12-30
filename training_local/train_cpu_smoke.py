@@ -126,6 +126,7 @@ def main() -> int:
     ap.add_argument("--lr", type=float, default=5e-5)
     ap.add_argument("--max-steps", type=int, default=None)
     ap.add_argument("--eval-only", action="store_true")
+    ap.add_argument("--unfreeze-encoder", action="store_true", help="Entraîner aussi l'encodeur (défaut : gelé)")
     ap.add_argument("--rep-penalty", type=float, default=1.0, help="Pénalité de répétition à la génération (éval)")
     ap.add_argument("--no-repeat", type=int, default=0, help="Taille de n-gramme interdit répété à la génération (éval)")
     ap.add_argument("--output", type=Path, default=ROOT / "models/whisper-tiny-fon-smoke")
@@ -137,13 +138,15 @@ def main() -> int:
     processor = WhisperProcessor.from_pretrained(args.model)
     model = WhisperForConditionalGeneration.from_pretrained(args.model)
     model.config.forced_decoder_ids = None
-    for p in model.model.encoder.parameters():
-        p.requires_grad = False
+    if not args.unfreeze_encoder:
+        for p in model.model.encoder.parameters():
+            p.requires_grad = False
     pad_id = processor.tokenizer.pad_token_id
 
     train_rows = load_rows("train", args.train_n)
     dev_rows = load_rows("dev", args.dev_n)
-    print(f"train={len(train_rows)} dev={len(dev_rows)} modèle={args.model} (encodeur gelé)", flush=True)
+    enc_state = "dégelé" if args.unfreeze_encoder else "gelé"
+    print(f"train={len(train_rows)} dev={len(dev_rows)} modèle={args.model} (encodeur {enc_state})", flush=True)
 
     print("Évaluation AVANT entraînement...", flush=True)
     t0 = time.time()
