@@ -75,7 +75,9 @@ Résultats du premier smoke (29/12/2026, whisper-tiny, encodeur gelé, 800 clips
 7. 🔄 Run 6 (en cours, relancé) : **whisper-base** neuf, encodeur gelé, lr 3e-5, arrêt précoce 250 steps sur pool de 4 000.
    Incident 30/12 : le disque externe DONNEES s'est déconnecté (USB) au step ~170 du premier lancement —
    aucun checkpoint n'existait ; données intactes au retour du disque. Le script sauvegarde désormais
-   un checkpoint tous les 100 steps.
+   un checkpoint tous les 100 steps. Deuxième déconnexion pendant le relancement (avant le step 100) :
+   **l'entraînement a été migré sur le disque interne** (`~/ai-language-training`, clips + meilleur
+   checkpoint copiés) — DONNEES ne sert plus que d'archive du corpus. Run 6 relancé sur disque interne.
 8. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
    whisper-base/small, plusieurs epochs — lent mais gratuit.
 9. Bonus CC0 `Professor/fongbe-speech-zenodo` en appoint ; `gun-asr` dès l'accès HF accordé.
