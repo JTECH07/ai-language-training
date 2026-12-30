@@ -66,15 +66,17 @@ Résultats du premier smoke (29/12/2026, whisper-tiny, encodeur gelé, 800 clips
    trop de steps du décodeur seul détruisent la génération, alors que le smoke (200 steps) l'améliore.
    Smoke + pénalité sur 100 clips : 0,920 (la pénalité dégrade le smoke, elle ne sert que pour le run 2).
    **Le smoke (0,893 / 100 clips, sans pénalité) reste le meilleur modèle.**
-5. ✅ Run 4 (terminé) : arrêt précoce à 250 steps sur pool de 4 000 — WER dev 20 clips **1,150 → 0,933**
-   (léger retard sur le smoke 0,901, boucle de répétition résiduelle). Run 3 éval 100 clips sans pénalité :
-   **2,997** (effondrement confirmé). Le décodeur seul plafonne autour de 0,89.
-6. 🔄 Run 5 (en cours, chaîné après l'éval 100 clips du run 4) : whisper-tiny neuf, **encodeur dégelé**,
-   lr 1e-5, 250 steps sur pool de 4 000 — adapter les traits acoustiques au fon (tons, ɖ/ɛ/ɔ), pas seulement le décodeur.
-7. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
+5. ✅ Run 4 (terminé) : arrêt précoce à 250 steps sur pool de 4 000 — WER dev 20 clips **1,150 → 0,933**,
+   **0,875 sur 100 clips** : nouveau meilleur modèle (= smoke 0,893, léger avantage). Run 3 éval 100 clips
+   sans pénalité : **2,997** (effondrement confirmé, modèle local supprimé).
+6. ❌ Run 5 (terminé) : whisper-tiny, **encodeur dégelé**, lr 1e-5, 250 steps — WER dev 20 clips **1,150 → 1,027** :
+   mieux que le zero-shot mais derrière le run 4 gelé. Dégeler l'encodeur à ce lr/dose ne suffit pas.
+   **Le run 4 (0,875 / 100 clips) reste le meilleur modèle.**
+7. 🔄 Run 6 (en cours) : **whisper-base** neuf, encodeur gelé, lr 3e-5, arrêt précoce 250 steps sur pool de 4 000.
+8. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
    whisper-base/small, plusieurs epochs — lent mais gratuit.
-3. Bonus CC0 `Professor/fongbe-speech-zenodo` en appoint ; `gun-asr` dès l'accès HF accordé.
-4. LLM LoRA (Bridge) : nécessite un GPU ≥16 Go — à lancer ponctuellement (cloud) quand le budget est validé.
+9. Bonus CC0 `Professor/fongbe-speech-zenodo` en appoint ; `gun-asr` dès l'accès HF accordé.
+10. LLM LoRA (Bridge) : nécessite un GPU ≥16 Go — à lancer ponctuellement (cloud) quand le budget est validé.
 
 ## Contexte
 
