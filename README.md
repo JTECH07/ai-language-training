@@ -72,16 +72,19 @@ Résultats du premier smoke (29/12/2026, whisper-tiny, encodeur gelé, 800 clips
 6. ❌ Run 5 (terminé) : whisper-tiny, **encodeur dégelé**, lr 1e-5, 250 steps — WER dev 20 clips **1,150 → 1,027** :
    mieux que le zero-shot mais derrière le run 4 gelé. Dégeler l'encodeur à ce lr/dose ne suffit pas.
    **Le run 4 (0,875 / 100 clips) reste le meilleur modèle.**
-7. 🔄 Run 6 (en cours, relancé) : **whisper-base** neuf, encodeur gelé, lr 3e-5, arrêt précoce 250 steps sur pool de 4 000.
+7. ❌ Run 6 (terminé, sur disque interne) : **whisper-base**, encodeur gelé, lr 3e-5, 250 steps —
+   WER dev 20 clips **1,349 → 1,190** (boucles de répétition, un exemple en cyrillique) : derrière le tiny du run 4.
+8. 🔄 Run 7 (en cours) : continuation du **run 4** (meilleur modèle) sur tranche neuve tar 002
+   (3 200 clips, `--train-offset 4000`), lr 3e-5, 250 steps, encodeur gelé — curriculum par tranches.
    Incident 30/12 : le disque externe DONNEES s'est déconnecté (USB) au step ~170 du premier lancement —
    aucun checkpoint n'existait ; données intactes au retour du disque. Le script sauvegarde désormais
    un checkpoint tous les 100 steps. Deuxième déconnexion pendant le relancement (avant le step 100) :
    **l'entraînement a été migré sur le disque interne** (`~/ai-language-training`, clips + meilleur
    checkpoint copiés) — DONNEES ne sert plus que d'archive du corpus. Run 6 relancé sur disque interne.
-8. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
+9. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
    whisper-base/small, plusieurs epochs — lent mais gratuit.
-9. Bonus CC0 `Professor/fongbe-speech-zenodo` en appoint ; `gun-asr` dès l'accès HF accordé.
-10. LLM LoRA (Bridge) : nécessite un GPU ≥16 Go — à lancer ponctuellement (cloud) quand le budget est validé.
+10. Bonus CC0 `Professor/fongbe-speech-zenodo` en appoint ; `gun-asr` dès l'accès HF accordé.
+11. LLM LoRA (Bridge) : nécessite un GPU ≥16 Go — à lancer ponctuellement (cloud) quand le budget est validé.
 
 ## Contexte
 
