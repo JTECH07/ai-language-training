@@ -81,8 +81,12 @@ Résultats du premier smoke (29/12/2026, whisper-tiny, encodeur gelé, 800 clips
    Diagnostics terminés : checkpoint-100 du run 7 = **1,169**, checkpoint-200 = **1,319**,
    run 7 + pénalité de répétition = **1,416** (20 clips) — dégradation immédiate et monotone
    dès la continuation, aucun sauvetage. **Le run 4 (0,875 / 100 clips) reste le meilleur modèle.**
-9. 🔄 Test inférence (en cours) : run 4 évalué en **beam search (4 beams)** sur 20 clips dev —
-   levier génération jamais testé, gratuit, potentiellement anti-boucles.
+9. ❌ Test inférence (terminé) : run 4 en **beam search (4 beams)** = WER 20 clips **1,137**
+   (vs 0,933 en glouton) — le beam search dégrade aussi. Tous les leviers de génération testés
+   (pénalité de répétition, beam search) dégradent le meilleur modèle : **greedy sans pénalité** reste la config.
+   Conclusion de la phase CPU décodeur-seul : plafond atteint — seuls les runs neufs courts profitent
+   (smoke 0,893, run 4 **0,875**) ; la suite exige un vrai fine-tuning complet (encodeur+décodeur, schedule)
+   sur GPU, script prêt dans le repo DOKUN (`scripts/train_asr_whisper.py`).
    Incident 30/12 : le disque externe DONNEES s'est déconnecté (USB) au step ~170 du premier lancement —
    aucun checkpoint n'existait ; données intactes au retour du disque. Le script sauvegarde désormais
    un checkpoint tous les 100 steps. Deuxième déconnexion pendant le relancement (avant le step 100) :
