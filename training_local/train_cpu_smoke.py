@@ -170,6 +170,11 @@ def main() -> int:
             step += 1
             if step % 10 == 0 or step == 1:
                 print(f"epoch {epoch} step {step} loss={out.loss.item():.4f} ({time.time()-t0:.0f}s)", flush=True)
+            if step % 100 == 0:
+                ckpt = args.output / f"checkpoint-step{step}"
+                model.save_pretrained(str(ckpt))
+                processor.save_pretrained(str(ckpt))
+                print(f"checkpoint sauvegardé : {ckpt}", flush=True)
             if args.max_steps and step >= args.max_steps:
                 break
         if args.max_steps and step >= args.max_steps:
