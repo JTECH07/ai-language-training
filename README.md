@@ -60,10 +60,16 @@ Résultats du premier smoke (29/12/2026, whisper-tiny, encodeur gelé, 800 clips
 3. ✅ Diagnostic run 2 + pénalité de répétition (`--rep-penalty 1.15 --no-repeat 3`) :
    WER 100 clips dev **1,024 → 0,947** — les boucles expliquaient une partie de la chute,
    mais le sur-apprentissage de fond demeure (toujours derrière le smoke à 0,893).
-4. 🔄 Run 3 (en cours) : whisper-tiny **neuf** sur 4 000 clips, recette du smoke à l'échelle ×5
-   (lr 5e-5, encodeur gelé, 1 epoch, génération protégée), précédé de la réévaluation du smoke
-   avec pénalité de répétition sur 100 clips. Puis, selon résultats : whisper-base et/ou encodeur dégelé.
-5. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
+4. ❌ Run 3 (terminé) : whisper-tiny neuf sur 4 000 clips, 1 000 steps, lr 5e-5, éval avec pénalité.
+   Loss train 5,18 → 0,74 mais **WER dev 20 clips : 1,040 → 1,812** — la transcription commence
+   correctement en fon puis dégénère en boucles de ponctuation (échec du comportement d'arrêt) :
+   trop de steps du décodeur seul détruisent la génération, alors que le smoke (200 steps) l'améliore.
+   Smoke + pénalité sur 100 clips : 0,920 (la pénalité dégrade le smoke, elle ne sert que pour le run 2).
+   **Le smoke (0,893 / 100 clips, sans pénalité) reste le meilleur modèle.**
+5. 🔄 Run 4 (en cours, chaîné après l'éval 100 clips du run 3 sans pénalité) : whisper-tiny neuf,
+   pool de 4 000 clips mais **arrêt précoce à 250 steps** (~1 000 clips aléatoires vus), lr 5e-5,
+   encodeur gelé, éval sans pénalité — teste si le bénéfice du smoke se reproduit à diversité ×5 sans la dérive.
+6. Runs CPU plus gros par tranches (extraction tar par tar, suppression après usage) :
    whisper-base/small, plusieurs epochs — lent mais gratuit.
 3. Bonus CC0 `Professor/fongbe-speech-zenodo` en appoint ; `gun-asr` dès l'accès HF accordé.
 4. LLM LoRA (Bridge) : nécessite un GPU ≥16 Go — à lancer ponctuellement (cloud) quand le budget est validé.
