@@ -49,6 +49,10 @@ schedule propre est le levier suivant — il exige un GPU.
 
 ## Dépannage
 
+- **`torch.OutOfMemoryError: CUDA out of memory`** (crash observé au step 129, loss déjà à 0,66) :
+  le Trainer activait les 2 T4 en DataParallel, dont la collecte des logits (vocabulaire 51 865)
+  sature la VRAM du GPU 0. Correctif : **un seul GPU** (`CUDA_VISIBLE_DEVICES=0` dans la cellule),
+  batch 4 × accumulation 8, `gradient_checkpointing=True`, et **1 epoch d'abord** (checkpoint sauvegardé).
 - **« Your notebook tried to allocate more memory than available. It has restarted »** :
   bug corrigé le 31/12 — l'ancienne version pré-calculait tous les spectrogrammes en RAM
   (~19 Go pour 20 000 clips). La version actuelle charge l'audio **à la volée** (RAM constante).

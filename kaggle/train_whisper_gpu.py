@@ -154,6 +154,7 @@ def main() -> int:
         predict_with_generate=True,
         generation_max_length=225,
         fp16=torch.cuda.is_available(),
+        gradient_checkpointing=True,
         report_to=[],
         dataloader_num_workers=2,
         remove_unused_columns=False,
