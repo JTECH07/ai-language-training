@@ -74,9 +74,8 @@ def main() -> int:
 
     import numpy as np
     import torch
-    from datasets import Dataset
+    from torch.utils.data import Dataset as TorchDataset
     from transformers import (
-        DataCollatorForSeq2Seq,
         Seq2SeqTrainer,
         Seq2SeqTrainingArguments,
         WhisperForConditionalGeneration,
@@ -93,21 +92,42 @@ def main() -> int:
     if not train_rows:
         raise SystemExit("Aucun audio d'entraînement trouvé — lancer d'abord kaggle/prepare_jml.py.")
 
-    def featurize(rows):
-        feats, labels = [], []
-        for i in range(0, len(rows), 64):
-            chunk = rows[i:i + 64]
-            audios = [load_audio(r["audio"], 16000) for r in chunk]
-            inputs = processor.feature_extractor(audios, sampling_rate=16000, padding="max_length", truncation=True)
-            arr = np.asarray(inputs["input_features"], dtype=np.float32)
-            if arr.ndim == 2:
-                arr = arr[None, :, :]
-            feats.extend(list(arr))
-            labels.extend(processor.tokenizer([r["text"] for r in chunk]).input_ids)
-        return {"input_features": feats, "labels": labels}
+    # Chargement à la volée (PAS de pré-calcul en RAM : 20k clips x mel 3000 frames
+    # ≈ 19 Go — c'est ce pré-calcul qui faisait planter Kaggle par OOM RAM).
+    class WhisperDataset(TorchDataset):
+        def __init__(self, rows):
+            self.rows = rows
 
-    train_ds = Dataset.from_dict(featurize(train_rows))
-    eval_ds = Dataset.from_dict(featurize(dev_rows)) if dev_rows else None
+        def __len__(self):
+            return len(self.rows)
+
+        def __getitem__(self, i):
+            row = self.rows[i]
+            audio = load_audio(row["audio"], 16000)
+            feats = processor.feature_extractor(
+                audio, sampling_rate=16000, padding="max_length", truncation=True
+            )["input_features"]
+            feats = np.asarray(feats, dtype=np.float32)
+            if feats.ndim == 3:
+                feats = feats[0]
+            labels = processor.tokenizer(row["text"]).input_ids
+            return {"input_features": feats, "labels": labels}
+
+    pad_id = processor.tokenizer.pad_token_id
+
+    def collate(batch):
+        max_len = max(len(b["labels"]) for b in batch)
+        labels = []
+        for b in batch:
+            ids = b["labels"] + [pad_id] * (max_len - len(b["labels"]))
+            labels.append([-100 if t == pad_id else t for t in ids])
+        return {
+            "input_features": torch.tensor(np.stack([b["input_features"] for b in batch])),
+            "labels": torch.tensor(labels, dtype=torch.long),
+        }
+
+    train_ds = WhisperDataset(train_rows)
+    eval_ds = WhisperDataset(dev_rows) if dev_rows else None
 
     def compute_metrics(eval_pred):
         import jiwer
@@ -129,6 +149,7 @@ def main() -> int:
         logging_steps=20,
         save_strategy="epoch",
         save_total_limit=3,
+        save_only_model=True,
         eval_strategy="epoch" if eval_ds is not None else "no",
         predict_with_generate=True,
         generation_max_length=225,
@@ -142,7 +163,7 @@ def main() -> int:
         model=model,
         train_dataset=train_ds,
         eval_dataset=eval_ds,
-        data_collator=DataCollatorForSeq2Seq(processor.feature_extractor, model=model),
+        data_collator=collate,
         processing_class=processor,
         compute_metrics=compute_metrics if eval_ds is not None else None,
     )
