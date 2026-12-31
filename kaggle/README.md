@@ -47,6 +47,17 @@ schedule propre est le levier suivant — il exige un GPU.
 - **Internet OFF par défaut** sur les nouveaux notebooks : bien l'activer (étape 3), sinon
   le téléchargement HF et le clone GitHub échoueront.
 
+## Dépannage
+
+- **« Your notebook tried to allocate more memory than available. It has restarted »** :
+  bug corrigé le 31/12 — l'ancienne version pré-calculait tous les spectrogrammes en RAM
+  (~19 Go pour 20 000 clips). La version actuelle charge l'audio **à la volée** (RAM constante).
+  Après un redémarrage de session : les données téléchargées et le clone sont conservés dans
+  `/kaggle/working` — relancer la cellule pip, `git pull` dans le dépôt, supprimer `out/smoke`
+  (libère ~3,5 Go), puis lancer directement la cellule d'entraînement complet (ne pas retélécharger).
+- **`git clone` fatal « already exists »** : sans conséquence si le dossier est déjà cloné —
+  utiliser `git pull` pour récupérer les correctifs.
+
 ## Alternatives gratuites équivalentes
 
 - **Google Colab** (GPU T4 gratuit, session ~12 h) : mêmes scripts, mêmes commandes —
